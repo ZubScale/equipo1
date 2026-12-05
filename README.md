@@ -85,6 +85,7 @@ Al arrancar, las dos puertas se llevan a **0°** (su estado inicial es desconoci
    - **Clave válida y la otra puerta cerrada** → `exito.wav`, LED verde, servo a 140°.
    - **Clave no válida** → `error.wav`, LED rojo 2 s.
    - **Clave válida pero la otra puerta no está cerrada** → bloqueo por interbloqueo: `error.wav`, LED rojo 2 s.
+   - **Puerta interior con la antecámara vacía (PIR sin presencia)** → `BLOQUEADO_SIN_PRESENCIA`: `error.wav`, LED rojo 2 s, la puerta no se mueve.
 4. La puerta abierta **se cierra sola (regresa a 0°)** cuando el PIR detecta el cruce de la persona y pasan `TIEMPO_PASO` segundos (2 s). **Si el PIR no detecta a nadie, la puerta no cierra** y la otra puerta sigue bloqueada.
 
 Si pasan 15 s sin presionar nada a mitad de la clave, el ciclo se cancela.
@@ -96,8 +97,15 @@ El PIR no distingue dirección, así que el sistema guarda cómo estaba el PIR a
 | Situación | PIR al abrir | Se cierra cuando… |
 | :--- | :--- | :--- |
 | Alguien entra a la antecámara por la puerta exterior | sin presencia | el PIR detecta presencia |
-| Alguien sale del laboratorio por la puerta interior | sin presencia | el PIR detecta presencia |
 | Alguien en la antecámara pasa al laboratorio por la interior | presencia | el PIR deja de detectar |
+
+### Puerta interior: requiere presencia
+
+La puerta interior **solo abre si el PIR detecta a alguien dentro de la antecámara** (`PUERTAS_REQUIEREN_PRESENCIA` en `config.py`). Sin presencia se bloquea **cualquier** apertura: botones, `autorizar int` y `solicitar_apertura()`. No hay excepción ni comando para saltarla.
+
+> Consecuencia: con la antecámara vacía **no se puede salir del laboratorio** por la puerta interior.
+
+Orden en que se revisa una solicitud: alarma → autorización → estado desconocido → interbloqueo → puerta ya abierta → **presencia** → abrir.
 
 ### Estado de cada puerta
 
@@ -145,6 +153,7 @@ Las puertas se pueden escribir abreviadas: `ext` / `int`.
 | `SERVO_DUTY_0`, `SERVO_DUTY_180` | Si el servo no llega a 0° o a 140° exactos (SG90 típico: 2.5 % y 12.5 %) |
 | `TIEMPO_MOVIMIENTO` | Lo que tarda el servo en llegar (0.8 s) |
 | `CLAVES_VALIDAS` | Claves simuladas por puerta |
+| `PUERTAS_REQUIEREN_PRESENCIA` | Puertas que solo abren con presencia en el PIR (`{"interior"}`) |
 | `TIEMPO_PASO` | Espera entre el cruce y el cierre |
 | `TIEMPO_CAPTURA` | Tiempo máximo entre botones de la clave |
 
@@ -156,4 +165,4 @@ La entrada para el equipo de identificación es una sola función:
 sistema.solicitar_apertura("exterior", autorizado=True)   # o "interior", True/False
 ```
 
-Regresa `ABIERTO`, `RECHAZADO`, `BLOQUEADO_INTERBLOQUEO`, `BLOQUEADO_ALARMA`, `YA_ABIERTA` o `FALLA`. Cuando ellos integren, sustituyen la clave simulada por su resultado y el interbloqueo no cambia.
+Regresa `ABIERTO`, `RECHAZADO`, `BLOQUEADO_INTERBLOQUEO`, `BLOQUEADO_SIN_PRESENCIA`, `BLOQUEADO_ALARMA`, `YA_ABIERTA` o `FALLA`. Cuando ellos integren, sustituyen la clave simulada por su resultado y el interbloqueo no cambia.

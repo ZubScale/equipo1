@@ -13,6 +13,9 @@ Reglas:
   3. Condición anormal -> ALARMA: ambas puertas abiertas, o el estado de
      una puerta es DESCONOCIDO. En alarma no se abre nada (LED rojo y
      buzzer intermitentes, fallo.wav) hasta que se escriba "reset".
+  4. La puerta interior (config.PUERTAS_REQUIEREN_PRESENCIA) solo abre si
+     el PIR detecta a alguien en la antecámara. Sin presencia se bloquea
+     cualquier apertura: botones, consola o solicitar_apertura().
 
 Aquí no se identifica a nadie: la autorización llega ya resuelta
 (clave simulada o comando de consola).
@@ -30,6 +33,7 @@ BLOQUEADO = "BLOQUEADO_INTERBLOQUEO"
 EN_ALARMA = "BLOQUEADO_ALARMA"
 YA_ABIERTA = "YA_ABIERTA"
 FALLA = "FALLA"
+SIN_PRESENCIA = "BLOQUEADO_SIN_PRESENCIA"
 
 NOMBRES = ("exterior", "interior")
 
@@ -133,6 +137,13 @@ class Antecamara:
             if puerta.estado == ABIERTA:
                 self.log(f"La puerta {nombre} ya está abierta.")
                 return YA_ABIERTA
+
+            # Regla de presencia: sin nadie en la antecámara esta puerta no abre.
+            if nombre in config.PUERTAS_REQUIEREN_PRESENCIA and not self.hw.leer_pir():
+                self.log(f"BLOQUEADO: la puerta {nombre} solo abre si el PIR detecta "
+                         "a alguien en la antecámara.")
+                self._indicar_rechazo()
+                return SIN_PRESENCIA
 
             self.log(f"ACCESO AUTORIZADO: abriendo puerta {nombre} a {config.ANGULO_ABIERTA}°...")
             self.bocina.reproducir("exito")
