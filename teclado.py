@@ -8,6 +8,8 @@ Captura del ciclo con los botones físicos:
 
 Al completar la clave se llama al_completar(puerta, clave). Si pasan
 TIEMPO_CAPTURA segundos sin presionar nada, el ciclo se cancela.
+Si al elegir puerta se presiona un botón que no es puerta (3 o 4),
+suena error.wav en la bocina.
 """
 import threading
 import time
@@ -16,10 +18,11 @@ import config
 
 
 class Teclado:
-    def __init__(self, al_completar, log, reloj=time.monotonic):
+    def __init__(self, al_completar, log, reloj=time.monotonic, bocina=None):
         self.al_completar = al_completar
         self.log = log
         self.reloj = reloj
+        self.bocina = bocina        # None = sin sonido (compatibilidad)
         self._candado = threading.Lock()
         self._puerta = None
         self._digitos = []
@@ -46,6 +49,8 @@ class Teclado:
                 else:
                     self.log(f"Botón {numero}: primero elija puerta "
                              "(1 = exterior, 2 = interior).")
+                    if self.bocina:
+                        self.bocina.reproducir("error")
                 return
 
             self._digitos.append(str(numero))

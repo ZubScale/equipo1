@@ -62,7 +62,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     [*] --> ESPERANDO_PUERTA
-    ESPERANDO_PUERTA --> ESPERANDO_PUERTA : botón 3 o 4 → "primero elija puerta"
+    ESPERANDO_PUERTA --> ESPERANDO_PUERTA : botón 3 o 4 → "primero elija puerta" + error.wav
     ESPERANDO_PUERTA --> CAPTURANDO_CLAVE : botón 1 (exterior) o 2 (interior)
 
     CAPTURANDO_CLAVE --> CAPTURANDO_CLAVE : botón 1-4 (dígito 1, 2, 3)

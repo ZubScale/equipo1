@@ -117,7 +117,7 @@ def main():
         resultado = sistema.solicitar_con_clave(puerta, clave)
         registrar(f"Resultado: {resultado}")
 
-    teclado = Teclado(al_completar, registrar)
+    teclado = Teclado(al_completar, registrar, bocina=bocina)
 
     print("=" * 60)
     print(" ANTECÁMARA - Equipo 1: puertas e interbloqueo"

@@ -25,7 +25,7 @@ Claves de prueba: **1234** y **4321**. Cualquier otra se rechaza.
 | A6 | Clave no válida | Botón 1 → 4, 4, 4, 4 | `error.wav`, LED rojo 2 s, la puerta no se mueve | | |
 | A7 | Orden simulada de autorización | Consola: `autorizar ext` | Igual que A2 | | |
 | A8 | Orden simulada de rechazo | Consola: `rechazar int` | Igual que A6, para la interior | | |
-| A9 | Elegir puerta con botón 3 o 4 | Presionar botón 3 | Consola “primero elija puerta”; no se cuenta como dígito | | |
+| A9 | Elegir puerta con botón 3 o 4 | Presionar botón 3, luego botón 4 | En cada uno: consola “primero elija puerta” y suena `error.wav` (no `exito.wav` ni `fallo.wav`); no se cuenta como dígito | | |
 | A10 | Tiempo agotado | Botón 1 → 1, 2 y esperar 15 s | Consola “Tiempo agotado”; el siguiente botón empieza ciclo nuevo | | |
 
 ## B. Interbloqueo
