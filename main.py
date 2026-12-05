@@ -102,6 +102,13 @@ def main():
                         help="corre sin Raspberry: GPIO y bocina simulados")
     opciones = parser.parse_args()
 
+    # Antes de tocar el hardware: una configuración mal escrita no debe arrancar.
+    try:
+        config.validar()
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+
     if opciones.simulado:
         from hardware import HardwareSimulado
         hw = HardwareSimulado(mostrar=True)
