@@ -79,7 +79,7 @@ Al arrancar, las dos puertas se llevan a **0°** (su estado inicial es desconoci
 
 ### Ciclo con los botones
 
-1. Presiona **botón 1** (puerta exterior) o **botón 2** (puerta interior).
+1. Presiona **botón 1** (puerta exterior) o **botón 2** (puerta interior). Si presionas el 3 o el 4 en este paso, suena `error.wav` y el sistema sigue esperando que elijas puerta.
 2. Teclea la **clave de 4 dígitos** con los botones 1 a 4 (claves de prueba: `1234` y `4321`, en `CLAVES_VALIDAS`).
 3. Resultado en consola:
    - **Clave válida y la otra puerta cerrada** → `exito.wav`, LED verde, servo a 140°.

@@ -219,7 +219,8 @@ class Botones(Base):
         def completar(puerta, clave):
             self.resultados.append(self.s.solicitar_con_clave(puerta, clave))
 
-        self.tec = Teclado(completar, log=lambda m: None, reloj=self.reloj)
+        self.tec = Teclado(completar, log=lambda m: None, reloj=self.reloj,
+                           bocina=self.bocina)
 
     def teclear(self, *botones):
         for b in botones:
@@ -261,6 +262,22 @@ class Botones(Base):
         self.teclear(1, 1, 2, 3, 4)
         self.teclear(2, 1, 2, 3, 4)
         self.assertEqual(self.resultados, [ib.ABIERTO, ib.BLOQUEADO])
+
+    def test_boton_3_o_4_al_elegir_puerta_suena_error(self):
+        self.teclear(3)
+        self.assertEqual(self.bocina.historial, ["error"])
+        self.teclear(4)
+        self.assertEqual(self.bocina.historial, ["error", "error"])
+        self.assertNotIn("exito", self.bocina.historial)
+        self.assertNotIn("fallo", self.bocina.historial)
+
+    def test_digitos_3_y_4_de_la_clave_no_suenan(self):
+        self.teclear(1, 3, 4, 3)                    # puerta + 3 dígitos, aún sin clave completa
+        self.assertEqual(self.bocina.historial, [])
+
+    def test_elegir_puerta_valida_no_suena(self):
+        self.teclear(1)
+        self.assertEqual(self.bocina.historial, [])
 
 
 if __name__ == "__main__":
