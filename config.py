@@ -81,3 +81,61 @@ AUDIO_TARJETA = "Jabra"
 # Dispositivo ALSA fijo, ej. "plughw:CARD=Link370,DEV=0".
 # None = buscar por AUDIO_TARJETA; si falla se intenta con "default".
 AUDIO_DEVICE = None
+
+
+# --- Validación (se ejecuta al arrancar main.py) ---
+def errores_configuracion():
+    """Revisa la configuración de este módulo y regresa una lista de errores
+    (vacía si todo está bien). No toca el hardware."""
+    errores = []
+
+    # 1. Ningún GPIO puede tener dos funciones.
+    pines = {}
+    for nombre, pin in (
+        [(f"BOTONES[{b}]", p) for b, p in BOTONES.items()]
+        + [("PIR", PIR), ("LED_VERDE", LED_VERDE), ("LED_ROJO", LED_ROJO), ("BUZZER", BUZZER)]
+        + [(f"SERVOS[{s!r}]", p) for s, p in SERVOS.items()]
+    ):
+        if not isinstance(pin, int) or not 0 <= pin <= 27:
+            errores.append(f"{nombre} = {pin!r}: debe ser un GPIO BCM entre 0 y 27")
+        elif pin in pines:
+            errores.append(f"{nombre} y {pines[pin]} usan el mismo GPIO {pin}")
+        else:
+            pines[pin] = nombre
+
+    # 2. Puertas consistentes entre servos, botones de puerta y claves.
+    puertas = set(SERVOS)
+    for boton, puerta in BOTON_PUERTA.items():
+        if boton not in BOTONES:
+            errores.append(f"BOTON_PUERTA usa el botón {boton}, que no está en BOTONES")
+        if puerta not in puertas:
+            errores.append(f"BOTON_PUERTA[{boton}] = {puerta!r} no está en SERVOS")
+    if set(CLAVES_VALIDAS) != puertas:
+        errores.append(f"CLAVES_VALIDAS debe tener exactamente las puertas {sorted(puertas)}")
+
+    # 3. Cada clave debe poder teclearse con los botones que existen.
+    digitos = {str(b) for b in BOTONES}
+    for puerta, claves in CLAVES_VALIDAS.items():
+        for clave in claves:
+            if len(clave) != LONGITUD_CLAVE:
+                errores.append(f"Clave {clave!r} de la puerta {puerta}: "
+                               f"debe tener {LONGITUD_CLAVE} dígitos")
+            elif not set(clave) <= digitos:
+                errores.append(f"Clave {clave!r} de la puerta {puerta}: solo puede usar "
+                               f"los dígitos {''.join(sorted(digitos))} (botones existentes)")
+
+    # 4. Ángulos del servo.
+    for nombre, angulo in (("ANGULO_CERRADA", ANGULO_CERRADA), ("ANGULO_ABIERTA", ANGULO_ABIERTA)):
+        if not 0 <= angulo <= 180:
+            errores.append(f"{nombre} = {angulo}: debe estar entre 0 y 180")
+    if ANGULO_CERRADA == ANGULO_ABIERTA:
+        errores.append("ANGULO_CERRADA y ANGULO_ABIERTA no pueden ser iguales")
+
+    return errores
+
+
+def validar():
+    """Lanza ValueError con todos los errores si la configuración no es válida."""
+    errores = errores_configuracion()
+    if errores:
+        raise ValueError("Configuración no válida (config.py):\n  - " + "\n  - ".join(errores))
