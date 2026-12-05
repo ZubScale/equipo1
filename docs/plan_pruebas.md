@@ -33,10 +33,13 @@ Claves de prueba: **1234** y **4321**. Cualquier otra se rechaza.
 | ID | Prueba | Pasos | Resultado esperado | ✔ / ✘ | Observaciones |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | B1 | Interior bloqueada con exterior abierta | Abrir exterior (A2) sin activar el PIR; botón 2 → 1, 2, 3, 4 | “BLOQUEADO: … la puerta exterior está ABIERTA”; `error.wav`, LED rojo; servo 2 no se mueve | | |
-| B2 | Exterior bloqueada con interior abierta | Abrir interior; botón 1 → 1, 2, 3, 4 | Igual que B1 al revés | | |
+| B2 | Exterior bloqueada con interior abierta | Con el PIR detectando, abrir interior; botón 1 → 1, 2, 3, 4 | Igual que B1 al revés | | |
 | B3 | Sin cruce no cierra | Abrir exterior y no pasar frente al PIR durante 1 min | La puerta sigue en 140°; la interior sigue bloqueada | | |
-| B4 | Tras el cierre ya se puede abrir la otra | B3 + pasar frente al PIR; luego botón 2 + clave | La exterior cierra; después la interior abre | | |
+| B4 | Tras el cierre ya se puede abrir la otra | B3 + pasar frente al PIR; luego, con el PIR aún detectando, botón 2 + clave | La exterior cierra; después la interior abre | | |
 | B5 | Orden simulada también respeta el interbloqueo | Con exterior abierta: `autorizar int` | BLOQUEADO_INTERBLOQUEO | | |
+| B6 | Interior bloqueada sin presencia | Antecámara vacía (PIR en reposo), ambas cerradas: botón 2 → 4, 3, 2, 1 | “BLOQUEADO: la puerta interior solo abre si el PIR detecta a alguien…”; `error.wav`, LED rojo 2 s; servo 2 no se mueve | | |
+| B7 | Sin presencia tampoco abre por consola | Antecámara vacía: `autorizar int` | BLOQUEADO_SIN_PRESENCIA; servo 2 no se mueve | | |
+| B8 | Exterior no requiere presencia | Antecámara vacía: botón 1 → 1, 2, 3, 4 | La exterior abre normalmente | | |
 
 ## C. Condiciones anormales y alarma
 
@@ -47,7 +50,7 @@ Claves de prueba: **1234** y **4321**. Cualquier otra se rechaza.
 | C3 | En alarma no se abre nada | Durante C1 o C2: botón 1 + 1234 y `autorizar int` | “ignorada: sistema en ALARMA”; ningún servo se mueve | | |
 | C4 | En alarma no cierra sola | Durante C1, pasar frente al PIR | Las puertas no se mueven | | |
 | C5 | Reset | Durante la alarma: `reset` | Ambos servos a 0°, LED rojo y buzzer apagados, “operación normal” | | |
-| C6 | Operación tras el reset | Después de C5: botón 2 + 4321 | La interior abre normalmente | | |
+| C6 | Operación tras el reset | Después de C5, con el PIR detectando: botón 2 + 4321 | La interior abre normalmente | | |
 | C7 | Servo desconectado (opcional, real) | Desconectar la señal de un servo y hacer `reset` | El software no detecta la desconexión (sin retroalimentación); documentar el comportamiento observado | | |
 
 ## D. Señales físicas

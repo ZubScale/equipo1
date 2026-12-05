@@ -37,7 +37,8 @@ stateDiagram-v2
     INICIANDO --> ALARMA : alguna puerta no confirma 0°
 
     REPOSO --> EXTERIOR_ABIERTA : autorizado exterior (interior CERRADA)
-    REPOSO --> INTERIOR_ABIERTA : autorizado interior (exterior CERRADA)
+    REPOSO --> INTERIOR_ABIERTA : autorizado interior (exterior CERRADA y PIR con presencia)
+    REPOSO --> REPOSO : interior sin presencia en PIR → BLOQUEADO_SIN_PRESENCIA
     REPOSO --> REPOSO : rechazado → LED rojo + error.wav
 
     EXTERIOR_ABIERTA --> EXTERIOR_ABIERTA : solicitud interior → BLOQUEADO

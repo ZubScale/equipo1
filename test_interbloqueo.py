@@ -80,6 +80,7 @@ class Interbloqueo(Base):
     def test_tras_cerrar_ya_se_puede_abrir_la_otra(self):
         self.s.solicitar_apertura("exterior", True)
         self.s.cerrar("exterior")
+        self.hw.pir = True                                 # la interior requiere presencia
         self.assertEqual(self.s.solicitar_apertura("interior", True), ib.ABIERTO)
 
 
@@ -115,6 +116,49 @@ class CierrePorPir(Base):
         self.assertEqual(self.int.estado, CERRADA)
 
 
+class PresenciaPuertaInterior(Base):
+    def test_interior_no_abre_sin_presencia(self):
+        self.hw.pir = False
+        self.assertEqual(self.s.solicitar_apertura("interior", True), ib.SIN_PRESENCIA)
+        self.assertEqual(self.int.estado, CERRADA)
+        self.assertEqual(self.hw.angulos["interior"], 0)
+        self.assertTrue(self.hw.rojo)
+        self.assertIn("error", self.bocina.historial)
+        self.assertNotIn("exito", self.bocina.historial)
+
+    def test_interior_no_abre_sin_presencia_con_clave_valida(self):
+        self.hw.pir = False
+        self.assertEqual(self.s.solicitar_con_clave("interior", "1234"), ib.SIN_PRESENCIA)
+        self.assertEqual(self.int.estado, CERRADA)
+
+    def test_interior_abre_con_presencia(self):
+        self.hw.pir = True
+        self.assertEqual(self.s.solicitar_apertura("interior", True), ib.ABIERTO)
+        self.assertEqual(self.int.estado, ABIERTA)
+
+    def test_exterior_no_requiere_presencia(self):
+        self.hw.pir = False
+        self.assertEqual(self.s.solicitar_apertura("exterior", True), ib.ABIERTO)
+
+    def test_interbloqueo_tiene_prioridad_sobre_presencia(self):
+        self.s.solicitar_apertura("exterior", True)
+        self.hw.pir = False
+        self.assertEqual(self.s.solicitar_apertura("interior", True), ib.BLOQUEADO)
+
+    def test_rechazo_tiene_prioridad_sobre_presencia(self):
+        self.hw.pir = False
+        self.assertEqual(self.s.solicitar_apertura("interior", False), ib.RECHAZADO)
+
+    def test_entrada_completa_exterior_cruce_interior(self):
+        self.s.solicitar_apertura("exterior", True)
+        self.hw.pir = True                                 # entra a la antecámara
+        self.s.revisar()
+        self.reloj.avanzar(config.TIEMPO_PASO)
+        self.s.revisar()
+        self.assertEqual(self.ext.estado, CERRADA)
+        self.assertEqual(self.s.solicitar_apertura("interior", True), ib.ABIERTO)
+
+
 class Alarmas(Base):
     def test_ambas_abiertas_da_alarma(self):
         self.s.solicitar_apertura("exterior", True)
@@ -148,6 +192,7 @@ class Alarmas(Base):
         self.assertIsNone(self.s.alarma)
         self.assertEqual((self.ext.estado, self.int.estado), (CERRADA, CERRADA))
         self.assertFalse(self.hw.rojo or self.hw.sonando)
+        self.hw.pir = True                                 # la interior requiere presencia
         self.assertEqual(self.s.solicitar_apertura("interior", True), ib.ABIERTO)
 
     def test_reset_con_servo_sin_respuesta_sigue_en_alarma(self):
@@ -186,8 +231,15 @@ class Botones(Base):
         self.assertEqual(self.ext.estado, ABIERTA)
 
     def test_boton_2_mas_clave_valida_abre_interior(self):
+        self.hw.pir = True                                 # la interior requiere presencia
         self.teclear(2, 4, 3, 2, 1)
         self.assertEqual(self.int.estado, ABIERTA)
+
+    def test_boton_2_sin_presencia_bloquea(self):
+        self.hw.pir = False
+        self.teclear(2, 4, 3, 2, 1)
+        self.assertEqual(self.resultados, [ib.SIN_PRESENCIA])
+        self.assertEqual(self.int.estado, CERRADA)
 
     def test_clave_invalida_rechaza(self):
         self.teclear(1, 4, 4, 4, 4)

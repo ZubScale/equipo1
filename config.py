@@ -59,6 +59,11 @@ CLAVES_VALIDAS = {
     "interior": {"1234", "4321"},
 }
 
+# Puertas que solo abren si el PIR detecta a alguien dentro de la antecámara.
+# La interior: al laboratorio solo se pasa desde una antecámara ocupada.
+# Sin excepción: con la antecámara vacía la interior no abre por ningún medio.
+PUERTAS_REQUIEREN_PRESENCIA = {"interior"}
+
 # --- Tiempos (segundos) ---
 TIEMPO_DEBOUNCE = 0.2      # rebote de los botones
 TIEMPO_CAPTURA = 15        # sin presionar nada -> se cancela la clave a medias
