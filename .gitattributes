@@ -1,0 +1,11 @@
+# Store text files with LF in the repository so diffs are identical on
+# Windows and on the Raspberry Pi.
+* text=auto eol=lf
+
+*.py   text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+
+# Audio files must never be converted.
+*.wav  binary
